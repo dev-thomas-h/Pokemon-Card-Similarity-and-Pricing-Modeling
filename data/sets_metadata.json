@@ -271,7 +271,7 @@
   },
   "ex5.5": {
     "id": "ex5.5",
-    "name": "Pok\u00e9 Card Creator Pack",
+    "name": "Poké Card Creator Pack",
     "releaseDate": "2004-07-01",
     "releaseYear": 2004,
     "serie": "EX",
@@ -613,7 +613,7 @@
   },
   "ru1": {
     "id": "ru1",
-    "name": "Pok\u00e9mon Rumble",
+    "name": "Pokémon Rumble",
     "releaseDate": "2009-12-02",
     "releaseYear": 2009,
     "serie": "Platinum",
@@ -1266,7 +1266,7 @@
     "releaseYear": 2019,
     "serie": "Sun & Moon",
     "officialCardCount": 214,
-    "totalCardCount": 234
+    "totalCardCount": 235
   },
   "sm11": {
     "id": "sm11",
@@ -1351,7 +1351,7 @@
   },
   "fut2020": {
     "id": "fut2020",
-    "name": "Pok\u00e9mon Futsal 2020",
+    "name": "Pokémon Futsal 2020",
     "releaseDate": "2020-09-11",
     "releaseYear": 2020,
     "serie": "Sword & Shield",
@@ -1495,7 +1495,7 @@
   },
   "swsh10.5": {
     "id": "swsh10.5",
-    "name": "Pok\u00e9mon GO",
+    "name": "Pokémon GO",
     "releaseDate": "2022-07-01",
     "releaseYear": 2022,
     "serie": "Sword & Shield",
@@ -1696,7 +1696,7 @@
     "name": "Promos-A",
     "releaseDate": "2024-10-30",
     "releaseYear": 2024,
-    "serie": "Pok\u00e9mon TCG Pocket",
+    "serie": "Pokémon TCG Pocket",
     "officialCardCount": 0,
     "totalCardCount": 100
   },
@@ -1769,8 +1769,8 @@
     "releaseDate": "2025-09-25",
     "releaseYear": 2025,
     "serie": "Mega Evolution",
-    "officialCardCount": 8,
-    "totalCardCount": 8
+    "officialCardCount": 16,
+    "totalCardCount": 16
   },
   "me01": {
     "id": "me01",
@@ -1788,7 +1788,7 @@
     "releaseYear": 2025,
     "serie": "Mega Evolution",
     "officialCardCount": 0,
-    "totalCardCount": 89
+    "totalCardCount": 119
   },
   "me02": {
     "id": "me02",
@@ -1842,7 +1842,7 @@
     "releaseYear": 2026,
     "serie": "Mega Evolution",
     "officialCardCount": 128,
-    "totalCardCount": 158
+    "totalCardCount": 161
   },
   "30th-c": {
     "id": "30th-c",
@@ -1850,7 +1850,16 @@
     "releaseDate": "2026-09-16",
     "releaseYear": 2026,
     "serie": "Mega Evolution",
-    "officialCardCount": 0,
+    "officialCardCount": 30,
     "totalCardCount": 30
+  },
+  "me06": {
+    "id": "me06",
+    "name": "Delta Reign",
+    "releaseDate": "2026-11-06",
+    "releaseYear": 2026,
+    "serie": "Mega Evolution",
+    "officialCardCount": 103,
+    "totalCardCount": 141
   }
 }
