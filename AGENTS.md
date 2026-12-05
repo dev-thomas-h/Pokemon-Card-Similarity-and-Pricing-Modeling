@@ -40,19 +40,22 @@
 
 ```text
 pkm-card-data/
+├── .github/workflows/
+│   └── weekly-market-refresh.yml # Scheduled Sunday GitHub Action opening weekly PRs
 ├── AGENTS.md                     # Model-agnostic agent instructions & session context
 ├── README.md                     # Public documentation & dataset specifications
+├── requirements.txt              # Python dependencies for local & CI execution
 ├── run_app.sh                    # Full-stack launcher script (FastAPI + static React UI)
 │
 ├── data/
 │   ├── cards.json                # Raw catalog dump from TCGdex (nested: set_id -> card_id)
-│   ├── sets.json                 # Raw set list from TCGdex (206 sets)
+│   ├── sets.json                 # Raw physical set list from TCGdex (TCG Pocket excluded)
 │   ├── sets_metadata.json        # Cached set release dates, series, and officialCardCount
 │   ├── cards_tabular.parquet     # Unified typed table (21,812 cards, 41 base columns)
 │   ├── cards_tabular.csv         # CSV export for inspection
 │   └── pricing/
 │       ├── latest.json           # Latest complete market price snapshot (TCGplayer USD, Cardmarket EUR)
-│       ├── {YYYY-MM-DD}.json     # Historical pricing snapshots (weekly Saturdays)
+│       ├── {YYYY-MM-DD}.json.gz  # Compressed historical weekly pricing snapshots (~1.5 MB each)
 │       └── status.json           # Per-day snapshot completion metadata
 │
 ├── models/                       # Pre-computed, serialized ML artifacts (<5ms inference)
@@ -79,12 +82,14 @@ pkm-card-data/
 │
 ├── docs/                         # Deep-dive modeling & code justification guides
 │   ├── README.md                 # Architecture overview & end-to-end card trace
-│   ├── 01-data-ingestion.md      # Deep-dive into scripts/ingest_to_tabular.py
+│   ├── 01-data-ingestion.md      # Deep-dive into fetch_tcgdex_market.py, ingest_to_tabular.py & weekly_refresh.py
 │   ├── 02-feature-engineering.md # Deep-dive into src/features.py (31 features)
-│   └── 03-training-and-inference.md # Deep-dive into train.py, inference.py & API
+│   └── 03-training-and-inference.md # Deep-dive into train.py, inference.py, API & weekly validation
 │
-└── scripts/                      # Standalone CLI tools & data ingestion
-    ├── ingest_to_tabular.py      # Ingestion script (JSONs -> Parquet/CSV)
+└── scripts/                      # Data refresh, ingestion & standalone CLI tools
+    ├── fetch_tcgdex_market.py    # Async TCGdex live fetcher (checkpoint/resume, completeness guard, .json.gz)
+    ├── ingest_to_tabular.py      # Ingestion script (JSONs -> Parquet/CSV, incremental sets_metadata)
+    ├── weekly_refresh.py         # End-to-end orchestrator (fetch -> ingest -> train -> validate -> PR report)
     └── similarity_model.py       # Standalone CLI evaluator wrapping CardSimilarityEngine
 ```
 
@@ -104,6 +109,12 @@ python3 src/api.py
 
 ### Data Pipeline & Model Training
 ```bash
+# 0. End-to-end weekly refresh (live TCGdex fetch -> ingest -> train -> validate -> PR summary)
+python3 scripts/weekly_refresh.py --report-out refresh_summary.md
+
+# Or rebuild & validate locally without hitting TCGdex API:
+python3 scripts/weekly_refresh.py --skip-fetch
+
 # 1. Ingest raw JSONs and regenerate data/cards_tabular.parquet
 python3 scripts/ingest_to_tabular.py
 
@@ -170,11 +181,11 @@ npm run build    # Rebuild production bundle into frontend/dist/
 ## 6. Active Backlog & Next Steps
 
 1. **Time-Series Price Velocity & Maturation Curves**:
-   * Use historical snapshots in `data/pricing/{YYYY-MM-DD}.json` to compute short-term price momentum, volatility, and post-release depreciation/appreciation curves (J-curve dynamics).
+   * Use historical snapshots in `data/pricing/{YYYY-MM-DD}.json(.gz)` to compute short-term price momentum, volatility, and post-release depreciation/appreciation curves (J-curve dynamics).
 2. **Set Supply & Era Scarcity Multipliers**:
    * Incorporate era-level print-run estimates or set-level median chase values to calibrate maturation multipliers across eras (e.g., late-WOTC e-Card scarcity vs. XY era supply).
-3. **Data Refresh Automation**:
-   * Upstream price snapshots in `data/pricing/` update weekly on Saturdays. Build an update workflow that pulls the newest Saturday snapshot, runs `scripts/ingest_to_tabular.py`, and runs `python3 -m src.train` to re-index the model.
+3. **Completed — Data Refresh Automation**:
+   * Implemented via [`scripts/fetch_tcgdex_market.py`](scripts/fetch_tcgdex_market.py), [`scripts/weekly_refresh.py`](scripts/weekly_refresh.py), and [`.github/workflows/weekly-market-refresh.yml`](.github/workflows/weekly-market-refresh.yml) (Sundays 06:00 UTC, opening weekly PRs with diff metrics).
 
 ---
 

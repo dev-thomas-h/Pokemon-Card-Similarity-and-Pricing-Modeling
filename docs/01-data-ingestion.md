@@ -1,23 +1,45 @@
-# 01 — Data Ingestion & Tabular Preparation (`scripts/ingest_to_tabular.py`)
+# 01 — Data Ingestion & Tabular Preparation (`scripts/fetch_tcgdex_market.py`, `scripts/ingest_to_tabular.py`, `scripts/weekly_refresh.py`)
 
 [← Back to Modeling Docs Index](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/docs/README.md)
 
 ---
 
-## 1. Purpose & Architectural Role
+## 0. Stage 0: Automated Weekly TCGdex Fetching (`scripts/fetch_tcgdex_market.py` & `scripts/weekly_refresh.py`)
+
+Because the original upstream snapshot repository (`chog-dev/pkm-card-data`) stopped updating after `2026-10-10`, ongoing weekly refreshes are driven directly against the live **TCGdex REST API** (`https://api.tcgdex.net/v2/en/`) via [`scripts/fetch_tcgdex_market.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/scripts/fetch_tcgdex_market.py) and orchestrated end-to-end by [`scripts/weekly_refresh.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/scripts/weekly_refresh.py) (plus [`.github/workflows/weekly-market-refresh.yml`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/.github/workflows/weekly-market-refresh.yml) on Sundays at `06:00 UTC`).
+
+### Key Engineering Guarantees in Stage 0
+1. **Dynamic TCG Pocket Exclusion**: Queries `GET /v2/en/series/tcgp` at runtime to exclude all digital Pokémon TCG Pocket sets automatically while discovering newly released physical sets (e.g., *Mega Evolution* expansions).
+2. **Async Fetching with Retry, Lock & Checkpoint/Resume**:
+   * Uses `httpx.AsyncClient` with bounded concurrency (`--concurrency 16`), exponential backoff + jitter on `429`/`5xx`/timeouts, and an exclusive `fcntl` lock on `data/pricing/.refresh.lock`.
+   * Appends progress to a gitignored per-day JSONL checkpoint (`data/pricing/.checkpoint-{YYYY-MM-DD}.jsonl`) so interrupted runs resume seamlessly without restarting from card 0.
+3. **Completeness Guard (`--min-completion 0.98`)**:
+   * Only promotes the new snapshot to `data/pricing/{YYYY-MM-DD}.json.gz` and `data/pricing/latest.json` if `>= 98%` of eligible cards succeed with zero failed sets. On partial scrapes, `status.json` records `status: "partial"`, prior `latest.json` remains untouched, the checkpoint is preserved, and the script exits non-zero.
+4. **Compact Storage & Smart Catalog Merging**:
+   * Historical weekly snapshots are gzip-compressed (`data/pricing/{YYYY-MM-DD}.json.gz`, ~1.5 MB/week vs. ~21 MB uncompressed).
+   * `data/pricing/latest.json` is written as compact JSON (~7 MB) for fast loading and backwards compatibility.
+   * `data/cards.json` is **smart-merged**: `catalog_fingerprint()` recursively strips volatile `pricing` and `updated` keys (including nested pricing inside `variants_detailed`), so `cards.json` is only rewritten when new sets/cards launch or genuine catalog metadata changes.
+
+---
+
+## 1. Purpose & Architectural Role (`scripts/ingest_to_tabular.py`)
 
 [`scripts/ingest_to_tabular.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/scripts/ingest_to_tabular.py) is **Stage 1** of the modeling pipeline. Its job is to take three separate, deeply nested JSON files from the TCGdex data cache and unify them into a single, flat, strictly typed 41-column table (`21,812` rows) saved at [`data/cards_tabular.parquet`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/data/cards_tabular.parquet) (and [`data/cards_tabular.csv`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/data/cards_tabular.csv)).
 
 ```mermaid
 flowchart LR
-    subgraph RawInputs["Raw Data Inputs (data/)"]
-        S["sets.json\n(206 sets, basic counts)"]
-        C["cards.json\n(Nested: set_id -> card_id)"]
-        P["pricing/latest.json\n(Nested market prices)"]
+    subgraph Stage0["Stage 0: Weekly Fetch"]
+        API["Live TCGdex API\n(/series/tcgp, /sets, /cards)"] --> FETCH["scripts/fetch_tcgdex_market.py"]
     end
 
-    subgraph IngestScript["scripts/ingest_to_tabular.py"]
-        M["fetch_set_metadata()\nEnriches releaseDate & serie\nCaches to sets_metadata.json"]
+    subgraph RawInputs["Raw Data Inputs (data/)"]
+        S["sets.json\n(Physical sets)"]
+        C["cards.json\n(Nested: set_id -> card_id)"]
+        P["pricing/latest.json\n(+ {YYYY-MM-DD}.json.gz)"]
+    end
+
+    subgraph IngestScript["Stage 1: scripts/ingest_to_tabular.py"]
+        M["fetch_set_metadata()\nIncremental delta cache\n(sets_metadata.json)"]
         E["extract_pricing()\nResolves finish priority\n(holofoil -> normal -> ...)"]
         F["flatten_card()\nExtracts 41 typed columns\nComputes is_older_era (<2016)"]
     end
@@ -27,6 +49,7 @@ flowchart LR
         CSV["cards_tabular.csv\n(Human-readable inspection)"]
     end
 
+    FETCH --> S & C & P
     S --> M
     M --> F
     C --> F
@@ -51,10 +74,10 @@ flowchart LR
 
 ## 2. File Walkthrough & Justification by Function
 
-### 2.1 Enriching & Caching Set Metadata: [`fetch_set_metadata()`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/scripts/ingest_to_tabular.py#L19-L75)
+### 2.1 Enriching & Incrementally Caching Set Metadata: [`fetch_set_metadata()`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/scripts/ingest_to_tabular.py#L21-L89)
 
 #### What it does
-Checks if [`data/sets_metadata.json`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/data/sets_metadata.json) exists on disk. If it does, it loads and returns it immediately. If not, it iterates through all 206 sets in [`data/sets.json`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/data/sets.json) and queries `https://api.tcgdex.net/v2/en/sets/{sid}` concurrently using a 20-worker `ThreadPoolExecutor`, saving the enriched dictionary to `data/sets_metadata.json`.
+Loads [`data/sets_metadata.json`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/data/sets_metadata.json) if it already exists, then checks whether any set IDs in [`data/sets.json`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/data/sets.json) are missing from the cache (or have `releaseDate == None` and `serie == None`). If all sets are already cached, it returns immediately with zero network calls. If newly released sets are detected, it queries `https://api.tcgdex.net/v2/en/sets/{sid}` concurrently **only for the missing delta** using a 20-worker `ThreadPoolExecutor` and saves the updated dictionary to `data/sets_metadata.json`. Additionally, `main()` supports `--data-dir` and `--pricing-file` (transparently reading either `.json` or gzip-compressed `.json.gz` snapshots).
 
 ```python
 # scripts/ingest_to_tabular.py (lines 46-54)

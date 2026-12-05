@@ -3,3 +3,6 @@ pokemon-cards/
 __pycache__/
 *.pyc
 frontend/node_modules/
+data/pricing/.checkpoint-*.jsonl
+data/pricing/.refresh.lock
+refresh_summary.md

@@ -10,10 +10,10 @@ This documentation suite explains **how** the Python files that build and serve 
 
 | Guide | Python Files Covered | What You Will Learn |
 | :--- | :--- | :--- |
-| **[00 — Overview & End-to-End Trace](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/docs/README.md)** *(This File)* | All pipeline files | Why we use KNN instead of regression, why the era boundary is `< 2016`, how all 6 Python scripts fit together, and a complete end-to-end trace of a real card (`sv03.5-199`). |
-| **[01 — Data Ingestion & Preparation](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/docs/01-data-ingestion.md)** | [`scripts/ingest_to_tabular.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/scripts/ingest_to_tabular.py) | Why raw JSONs are flattened into Parquet/CSV, how missing set release years are fetched/cached, why TCGplayer foil finishes follow a strict priority order, and why `pricing_variant` is saved. |
+| **[00 — Overview & End-to-End Trace](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/docs/README.md)** *(This File)* | All pipeline files | Why we use KNN instead of regression, why the era boundary is `< 2016`, how all pipeline scripts fit together, and a complete end-to-end trace of a real card (`sv03.5-199`). |
+| **[01 — Data Ingestion & Preparation](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/docs/01-data-ingestion.md)** | [`scripts/fetch_tcgdex_market.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/scripts/fetch_tcgdex_market.py)<br>[`scripts/ingest_to_tabular.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/scripts/ingest_to_tabular.py)<br>[`scripts/weekly_refresh.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/scripts/weekly_refresh.py) | How weekly TCGdex fetches exclude TCG Pocket, archive gzipped pricing snapshots, smart-merge `cards.json`, incrementally cache set release years, and flatten raw JSONs into Parquet/CSV. |
 | **[02 — Feature Engineering Deep-Dive](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/docs/02-feature-engineering.md)** | [`src/features.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/src/features.py) | Why gameplay stats are excluded, why `StandardScaler(with_std=True)` fails on sparse flags, how 1999–2010 TCGdex rarities are reconstructed, how `is_fully_evolved` is derived from evolution graphs, and the exact math of Empirical Bayes `species_prestige` & `artist_prestige`. |
-| **[03 — Training, Serialization & Inference](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/docs/03-training-and-inference.md)** | [`src/train.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/src/train.py)<br>[`src/inference.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/src/inference.py)<br>[`scripts/similarity_model.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/scripts/similarity_model.py)<br>[`src/api.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/src/api.py) | Why training and inference are decoupled via 6 serialized `models/` artifacts, why Cosine + Brute Force is optimal here, why valuation projections use the **median** of vintage neighbors, and how $O(1)$ lookups and vectorized Top Gems scanning work. |
+| **[03 — Training, Serialization & Inference](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/docs/03-training-and-inference.md)** | [`src/train.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/src/train.py)<br>[`src/inference.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/src/inference.py)<br>[`scripts/similarity_model.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/scripts/similarity_model.py)<br>[`src/api.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/src/api.py) | Why training and inference are decoupled via 6 serialized `models/` artifacts, why Cosine + Brute Force is optimal here, why valuation projections use the **median** of vintage neighbors, automated weekly retraining/validation, and how $O(1)$ lookups and vectorized Top Gems scanning work. |
 
 ---
 
@@ -31,12 +31,17 @@ KNN directly formalizes the professional appraisal workflow. Instead of outputti
 * **Vintage Pool (`< 2016`, `7,964` priced cards)**: Covers Base Set (1999) through early XY (2015). These sets have been out of print for **10 to 27 years**. Their supply attrition (opened packs, damaged copies, locked-away collections) and collector price discovery have already reached long-term equilibrium.
 * **Modern Pool (`>= 2016`, `12,818` cards)**: Covers late XY / Sun & Moon (2016) through Scarlet & Violet (present). These cards are still undergoing active pack openings, grading submissions, and short-term market discovery. Matching a `2016+` card into the `< 2016` space projects where the modern card's archetype settles once it matures.
 
-### 1.3 How the 6 Python Files Fit Together
+### 1.3 How the Pipeline Scripts Fit Together
 
 ```mermaid
 flowchart LR
+    subgraph Stage0["Stage 0: Weekly TCGdex Fetch"]
+        TCGDEX["Live TCGdex API"] --> FETCH["scripts/fetch_tcgdex_market.py\n(orchestrated via weekly_refresh.py)"]
+    end
+
     subgraph Stage1["Stage 1: Data Ingestion"]
-        J["Raw JSONs\n• data/cards.json\n• data/sets.json\n• data/pricing/latest.json"] --> ING["scripts/ingest_to_tabular.py"]
+        FETCH --> J["Raw JSONs\n• data/cards.json\n• data/sets.json\n• data/pricing/latest.json"]
+        J --> ING["scripts/ingest_to_tabular.py"]
         ING --> TAB["data/cards_tabular.parquet\n(21,812 cards x 41 cols)"]
     end
 
@@ -58,6 +63,8 @@ flowchart LR
 
 | File | When It Runs | Execution Time | Why It Is Separated |
 | :--- | :--- | :---: | :--- |
+| [`scripts/fetch_tcgdex_market.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/scripts/fetch_tcgdex_market.py) | Weekly via GitHub Actions or on demand | ~2–10m | Fetches live physical sets, metadata, catalog updates, and market prices from TCGdex with checkpoint/resume and a `>= 98%` completeness gate. |
+| [`scripts/weekly_refresh.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/scripts/weekly_refresh.py) | Weekly via GitHub Actions or on demand | End-to-end | Chains Stage 0 → Stage 1 → Stage 2 → Validation Gate and generates the before/after Markdown PR report. |
 | [`scripts/ingest_to_tabular.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/scripts/ingest_to_tabular.py) | Only when raw JSON snapshots in `data/` update | ~3s | Avoids parsing 80 MB of nested JSONs every time you tweak features or retrain the model. |
 | [`src/features.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/src/features.py) | Imported by `src/train.py` (and `src/inference.py`) | Pure library | Centralizes all 31 feature formulas (`FEATURE_COLS`) and weights (`FEATURE_WEIGHTS`) in one single source of truth. |
 | [`src/train.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/src/train.py) | Whenever features, weights, or tabular data change (`python3 -m src.train`) | ~4.6s | Pre-computes all feature vectors and fits the KNN index once offline so runtime queries require zero feature engineering. |

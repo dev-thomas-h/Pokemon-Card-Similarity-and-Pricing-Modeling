@@ -259,3 +259,23 @@ Because all modeling and lookup logic is encapsulated inside [`CardSimilarityEng
   * `GET /api/similarity/{card_id}` $\rightarrow$ `engine.find_similar(...)`
   * `GET /api/top-gems` $\rightarrow$ `engine.get_top_gems(...)`
 * Mounts the compiled React frontend (`frontend/dist/`) at `/` ([lines 90–92](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/src/api.py#L90-L92)) so running `./run_app.sh` or `python3 src/api.py` serves both the REST API and web UI from a single port (`http://localhost:8000`).
+
+---
+
+## 5. Automated Weekly Retraining & Validation Gate (`scripts/weekly_refresh.py`)
+
+To keep the serialized `models/` artifacts synchronized with live weekly market movements without manual intervention, [`scripts/weekly_refresh.py`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/scripts/weekly_refresh.py) chains all stages into one repeatable command:
+
+```bash
+python3 scripts/weekly_refresh.py --report-out refresh_summary.md
+```
+
+1. **Stage 0 (`scripts/fetch_tcgdex_market.py`)**: Pulls fresh physical sets, metadata, and pricing from TCGdex with a `>= 98%` completeness gate (skippable via `--skip-fetch`).
+2. **Stage 1 (`scripts/ingest_to_tabular.py`)**: Rebuilds `data/cards_tabular.parquet` and `data/cards_tabular.csv`.
+3. **Stage 2 (`python3 -m src.train`)**: Re-runs feature engineering and exports all 6 updated artifacts in `models/`.
+4. **Stage 3 (`validate_pipeline()`)**:
+   * Verifies total card counts, vintage training count, and modern query count did not regress by more than `2%` relative to the pre-refresh baseline.
+   * Verifies USD `market_price` coverage remains `>= 70%`.
+   * Instantiates `CardSimilarityEngine()` and runs live inference checks on `sv03.5-199` (*Charizard ex*) and `get_top_gems(limit=5)` with strict `json.dumps(..., allow_nan=False)` validation.
+5. **Automated PR Delivery ([`.github/workflows/weekly-market-refresh.yml`](file:///Users/thorgy17/Top%20Secret%20Projects/Pokemon%20Modeling/pkm-card-data/.github/workflows/weekly-market-refresh.yml))**:
+   * Scheduled every **Sunday at `06:00 UTC`** (plus manual `workflow_dispatch` triggers), writes the before/after metrics diff table to `refresh_summary.md`, and opens/updates a Pull Request on branch `data/weekly-refresh` for human review prior to merging into `main`.

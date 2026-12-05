@@ -138,9 +138,14 @@ pkm-card-data/
 │   ├── 01-data-ingestion.md      # Deep-dive into scripts/ingest_to_tabular.py
 │   ├── 02-feature-engineering.md # Deep-dive into src/features.py (31 features)
 │   └── 03-training-and-inference.md # Deep-dive into train.py, inference.py & API
+├── .github/workflows/
+│   └── weekly-market-refresh.yml # Scheduled Sunday GitHub Action opening weekly data PRs
+├── requirements.txt              # Pinned Python dependencies for local & CI runs
 ├── run_app.sh                    # One-command launcher for the full-stack app
-└── scripts/                      # Prototyping & one-off utility scripts
+└── scripts/                      # Data refresh, ingestion & CLI tools
+    ├── fetch_tcgdex_market.py    # Async TCGdex live fetcher (gzipped snapshots + smart catalog merge)
     ├── ingest_to_tabular.py      # Flattens nested JSONs and merges TCGplayer pricing
+    ├── weekly_refresh.py         # End-to-end orchestrator (fetch -> ingest -> train -> validate -> PR report)
     └── similarity_model.py       # Standalone CLI similarity evaluator
 ```
 
@@ -215,6 +220,19 @@ Evaluated across 12,818 modern cards and 5-fold out-of-sample cross-validation o
 
 ## Quickstart & Usage
 
+### 0. Run a Full Weekly Market Data Refresh (Live TCGdex Fetch + Ingest + Retrain)
+```bash
+# Install Python dependencies
+pip install -r requirements.txt
+
+# End-to-end refresh: fetch live TCGdex pricing/sets -> rebuild Parquet/CSV -> retrain models -> validate
+python3 scripts/weekly_refresh.py --report-out refresh_summary.md
+
+# Or rebuild & validate locally without hitting the network:
+python3 scripts/weekly_refresh.py --skip-fetch
+```
+*(Automated weekly via [`.github/workflows/weekly-market-refresh.yml`](.github/workflows/weekly-market-refresh.yml) every Sunday at 06:00 UTC, opening a Pull Request on `data/weekly-refresh` with a before/after metrics diff table. Enable **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** in GitHub.)*
+
 ### 1. Ingest Raw Data to Tabular Parquet/CSV
 ```bash
 python3 scripts/ingest_to_tabular.py
@@ -245,7 +263,7 @@ python3 scripts/similarity_model.py --top-gems 10
 
 - [x] **Interactive Full-Stack Web UI**: FastAPI + React/Vite glassmorphic web application with instant search, set/rarity filters, high-res artwork, and Top Gems discovery scanner.
 - [x] **V2 Feature Distinctiveness & Vintage Rarity Reconstruction**: 31 unit-range `[0, 1]` collector features including Bayesian vintage species/artist prestige, 1999–2010 Gold Star / Shining / Crystal rarity reconstruction, biological evolution finality, Supporter vs. Item Trainer split, and elemental typing.
-- [ ] **Time-Series Maturation Curves**: Incorporate historical dated snapshots in `data/pricing/{YYYY-MM-DD}.json` to model price velocity and post-release depreciation/appreciation curves (J-curve dynamics).
-- [ ] **Data Refresh Automation**: GitHub Action / cron job to pull new Saturday pricing snapshots, regenerate parquet tables, and re-run `python3 -m src.train`.
+- [x] **Data Refresh Automation**: Async TCGdex fetcher (`scripts/fetch_tcgdex_market.py`), end-to-end refresh orchestrator (`scripts/weekly_refresh.py`), gzipped weekly snapshots (`{YYYY-MM-DD}.json.gz`), and scheduled GitHub Actions PR workflow (`.github/workflows/weekly-market-refresh.yml`).
+- [ ] **Time-Series Maturation Curves**: Incorporate historical dated snapshots in `data/pricing/{YYYY-MM-DD}.json(.gz)` to model price velocity and post-release depreciation/appreciation curves (J-curve dynamics).
 
 

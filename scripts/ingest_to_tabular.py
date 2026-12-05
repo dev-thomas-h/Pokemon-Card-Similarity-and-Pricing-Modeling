@@ -6,6 +6,8 @@ into a structured, flattened tabular dataset (Parquet and CSV) ready for feature
 and similarity/KNN modeling.
 """
 
+import argparse
+import gzip
 import os
 import re
 import ssl
@@ -18,16 +20,29 @@ import pandas as pd
 
 def fetch_set_metadata(sets_file: str, cache_file: str) -> Dict[str, Dict[str, Any]]:
     """
-    Fetches and caches set release dates and series names from the TCGdex API.
+    Fetches and incrementally caches set release dates and series names from the TCGdex API.
+    If cache_file exists, only newly added sets in sets_file (or entries missing releaseDate/serie)
+    are queried from TCGdex; otherwise the run remains 100% offline.
     """
+    with open(sets_file, "r", encoding="utf-8") as f:
+        sets = json.load(f)
+
+    metadata: Dict[str, Dict[str, Any]] = {}
     if os.path.exists(cache_file):
         print(f"Loading cached set metadata from {cache_file}...")
         with open(cache_file, "r", encoding="utf-8") as f:
-            return json.load(f)
+            metadata = json.load(f)
 
-    print("Fetching set release dates from TCGdex API...")
-    with open(sets_file, "r", encoding="utf-8") as f:
-        sets = json.load(f)
+    missing_sets = [
+        s for s in sets
+        if s["id"] not in metadata
+        or (metadata[s["id"]].get("releaseDate") is None and metadata[s["id"]].get("serie") is None)
+    ]
+
+    if not missing_sets:
+        return metadata
+
+    print(f"Fetching set metadata from TCGdex API for {len(missing_sets)} missing/incomplete set(s)...")
 
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
@@ -64,9 +79,8 @@ def fetch_set_metadata(sets_file: str, cache_file: str) -> Dict[str, Dict[str, A
                 "totalCardCount": s.get("cardCount", {}).get("total")
             }
 
-    metadata = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=20) as executor:
-        for sid, set_info in executor.map(fetch_single, sets):
+        for sid, set_info in executor.map(fetch_single, missing_sets):
             metadata[sid] = set_info
 
     with open(cache_file, "w", encoding="utf-8") as f:
@@ -275,26 +289,46 @@ def flatten_card(
     }
 
 
+def load_json_auto(path: str) -> Any:
+    """Loads a standard .json or gzip-compressed .json.gz file transparently."""
+    if path.endswith(".gz"):
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            return json.load(f)
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
 def main():
+    parser = argparse.ArgumentParser(
+        description="Flatten raw TCGdex JSON datasets into typed Parquet and CSV tables."
+    )
+    parser.add_argument("--data-dir", type=str, default=None, help="Directory containing raw JSONs (default: repo data/)")
+    parser.add_argument(
+        "--pricing-file",
+        type=str,
+        default=None,
+        help="Optional pricing snapshot path (.json or .json.gz; default: <data-dir>/pricing/latest.json)",
+    )
+    args = parser.parse_args()
+
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    sets_file = os.path.join(base_dir, "data", "sets.json")
-    cards_file = os.path.join(base_dir, "data", "cards.json")
-    pricing_file = os.path.join(base_dir, "data", "pricing", "latest.json")
-    sets_cache = os.path.join(base_dir, "data", "sets_metadata.json")
+    data_dir = os.path.abspath(args.data_dir) if args.data_dir else os.path.join(base_dir, "data")
+    sets_file = os.path.join(data_dir, "sets.json")
+    cards_file = os.path.join(data_dir, "cards.json")
+    pricing_file = os.path.abspath(args.pricing_file) if args.pricing_file else os.path.join(data_dir, "pricing", "latest.json")
+    sets_cache = os.path.join(data_dir, "sets_metadata.json")
 
-    parquet_out = os.path.join(base_dir, "data", "cards_tabular.parquet")
-    csv_out = os.path.join(base_dir, "data", "cards_tabular.csv")
+    parquet_out = os.path.join(data_dir, "cards_tabular.parquet")
+    csv_out = os.path.join(data_dir, "cards_tabular.csv")
 
-    print(f"Loading data from {base_dir}/data ...")
+    print(f"Loading data from {data_dir} ...")
     set_metadata = fetch_set_metadata(sets_file, sets_cache)
 
     print("Loading cards.json...")
-    with open(cards_file, "r", encoding="utf-8") as f:
-        cards_raw = json.load(f)
+    cards_raw = load_json_auto(cards_file)
 
-    print("Loading pricing/latest.json...")
-    with open(pricing_file, "r", encoding="utf-8") as f:
-        pricing_raw = json.load(f)
+    print(f"Loading pricing snapshot from {pricing_file}...")
+    pricing_raw = load_json_auto(pricing_file)
 
     print("Flattening card records...")
     rows = []
