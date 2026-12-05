@@ -271,12 +271,11 @@
     }
   },
   {
-    "id": "tk-ex-latia",
-    "name": "EX trainer Kit (Latias)",
-    "symbol": "https://assets.tcgdex.net/univ/tk/tk-ex-latia/symbol",
+    "id": "ex5.5",
+    "name": "Poké Card Creator Pack",
     "cardCount": {
-      "total": 10,
-      "official": 10
+      "total": 5,
+      "official": 5
     }
   },
   {
@@ -289,11 +288,12 @@
     }
   },
   {
-    "id": "ex5.5",
-    "name": "Poké Card Creator Pack",
+    "id": "tk-ex-latia",
+    "name": "EX trainer Kit (Latias)",
+    "symbol": "https://assets.tcgdex.net/univ/tk/tk-ex-latia/symbol",
     "cardCount": {
-      "total": 5,
-      "official": 5
+      "total": 10,
+      "official": 10
     }
   },
   {
@@ -357,6 +357,14 @@
     }
   },
   {
+    "id": "exu",
+    "name": "Unseen Forces Unown Collection",
+    "cardCount": {
+      "total": 28,
+      "official": 28
+    }
+  },
+  {
     "id": "ex10",
     "name": "Unseen Forces",
     "logo": "https://assets.tcgdex.net/en/ex/ex10/logo",
@@ -364,14 +372,6 @@
     "cardCount": {
       "total": 117,
       "official": 115
-    }
-  },
-  {
-    "id": "exu",
-    "name": "Unseen Forces Unown Collection",
-    "cardCount": {
-      "total": 28,
-      "official": 28
     }
   },
   {
@@ -395,17 +395,17 @@
     }
   },
   {
-    "id": "tk-ex-m",
-    "name": "EX trainer Kit 2 (Minun)",
+    "id": "tk-ex-p",
+    "name": "EX trainer Kit 2 (Plusle)",
+    "symbol": "https://assets.tcgdex.net/univ/tk/tk-ex-p/symbol",
     "cardCount": {
       "total": 12,
       "official": 12
     }
   },
   {
-    "id": "tk-ex-p",
-    "name": "EX trainer Kit 2 (Plusle)",
-    "symbol": "https://assets.tcgdex.net/univ/tk/tk-ex-p/symbol",
+    "id": "tk-ex-m",
+    "name": "EX trainer Kit 2 (Minun)",
     "cardCount": {
       "total": 12,
       "official": 12
@@ -512,12 +512,13 @@
     }
   },
   {
-    "id": "tk-dp-l",
-    "name": "DP trainer Kit (Lucario)",
-    "symbol": "https://assets.tcgdex.net/univ/tk/tk-dp-l/symbol",
+    "id": "pop6",
+    "name": "POP Series 6",
+    "logo": "https://assets.tcgdex.net/en/pop/pop6/logo",
+    "symbol": "https://assets.tcgdex.net/univ/pop/pop6/symbol",
     "cardCount": {
-      "total": 11,
-      "official": 11
+      "total": 17,
+      "official": 17
     }
   },
   {
@@ -530,13 +531,12 @@
     }
   },
   {
-    "id": "pop6",
-    "name": "POP Series 6",
-    "logo": "https://assets.tcgdex.net/en/pop/pop6/logo",
-    "symbol": "https://assets.tcgdex.net/univ/pop/pop6/symbol",
+    "id": "tk-dp-l",
+    "name": "DP trainer Kit (Lucario)",
+    "symbol": "https://assets.tcgdex.net/univ/tk/tk-dp-l/symbol",
     "cardCount": {
-      "total": 17,
-      "official": 17
+      "total": 11,
+      "official": 11
     }
   },
   {
@@ -910,14 +910,6 @@
     }
   },
   {
-    "id": "rc",
-    "name": "Radiant Collection",
-    "cardCount": {
-      "total": 25,
-      "official": 25
-    }
-  },
-  {
     "id": "bw11",
     "name": "Legendary Treasures",
     "logo": "https://assets.tcgdex.net/en/bw/bw11/logo",
@@ -925,6 +917,14 @@
     "cardCount": {
       "total": 140,
       "official": 113
+    }
+  },
+  {
+    "id": "rc",
+    "name": "Radiant Collection",
+    "cardCount": {
+      "total": 25,
+      "official": 25
     }
   },
   {
@@ -938,6 +938,14 @@
     }
   },
   {
+    "id": "xya",
+    "name": "Yellow A Alternate",
+    "cardCount": {
+      "total": 6,
+      "official": 6
+    }
+  },
+  {
     "id": "xy1",
     "name": "XY",
     "logo": "https://assets.tcgdex.net/en/xy/xy1/logo",
@@ -948,26 +956,18 @@
     }
   },
   {
-    "id": "xya",
-    "name": "Yellow A Alternate",
-    "cardCount": {
-      "total": 6,
-      "official": 6
-    }
-  },
-  {
-    "id": "tk-xy-n",
-    "name": "XY trainer Kit (Noivern)",
-    "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-n/symbol",
+    "id": "tk-xy-sy",
+    "name": "XY trainer Kit (Sylveon)",
+    "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-sy/symbol",
     "cardCount": {
       "total": 30,
       "official": 30
     }
   },
   {
-    "id": "tk-xy-sy",
-    "name": "XY trainer Kit (Sylveon)",
-    "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-sy/symbol",
+    "id": "tk-xy-n",
+    "name": "XY trainer Kit (Noivern)",
+    "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-n/symbol",
     "cardCount": {
       "total": 30,
       "official": 30
@@ -1002,18 +1002,18 @@
     }
   },
   {
-    "id": "tk-xy-b",
-    "name": "XY trainer Kit (Bisharp)",
-    "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-b/symbol",
+    "id": "tk-xy-w",
+    "name": "XY trainer Kit (Wigglytuff)",
+    "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-w/symbol",
     "cardCount": {
       "total": 30,
       "official": 30
     }
   },
   {
-    "id": "tk-xy-w",
-    "name": "XY trainer Kit (Wigglytuff)",
-    "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-w/symbol",
+    "id": "tk-xy-b",
+    "name": "XY trainer Kit (Bisharp)",
+    "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-b/symbol",
     "cardCount": {
       "total": 30,
       "official": 30
@@ -1050,18 +1050,18 @@
     }
   },
   {
-    "id": "tk-xy-latio",
-    "name": "XY trainer Kit (Latios)",
-    "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-latio/symbol",
+    "id": "tk-xy-latia",
+    "name": "XY trainer Kit (Latias)",
+    "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-latia/symbol",
     "cardCount": {
       "total": 30,
       "official": 30
     }
   },
   {
-    "id": "tk-xy-latia",
-    "name": "XY trainer Kit (Latias)",
-    "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-latia/symbol",
+    "id": "tk-xy-latio",
+    "name": "XY trainer Kit (Latios)",
+    "symbol": "https://assets.tcgdex.net/univ/tk/tk-xy-latio/symbol",
     "cardCount": {
       "total": 30,
       "official": 30
@@ -1202,18 +1202,18 @@
     }
   },
   {
-    "id": "tk-sm-r",
-    "name": "SM trainer Kit (Alolan Raichu)",
-    "symbol": "https://assets.tcgdex.net/univ/tk/tk-sm-r/symbol",
+    "id": "tk-sm-l",
+    "name": "SM trainer Kit (Lycanroc)",
+    "symbol": "https://assets.tcgdex.net/univ/tk/tk-sm-l/symbol",
     "cardCount": {
       "total": 30,
       "official": 30
     }
   },
   {
-    "id": "tk-sm-l",
-    "name": "SM trainer Kit (Lycanroc)",
-    "symbol": "https://assets.tcgdex.net/univ/tk/tk-sm-l/symbol",
+    "id": "tk-sm-r",
+    "name": "SM trainer Kit (Alolan Raichu)",
+    "symbol": "https://assets.tcgdex.net/univ/tk/tk-sm-r/symbol",
     "cardCount": {
       "total": 30,
       "official": 30
@@ -1347,7 +1347,7 @@
     "logo": "https://assets.tcgdex.net/en/sm/sm10/logo",
     "symbol": "https://assets.tcgdex.net/univ/sm/sm10/symbol",
     "cardCount": {
-      "total": 234,
+      "total": 235,
       "official": 214
     }
   },
@@ -1362,15 +1362,6 @@
     }
   },
   {
-    "id": "sma",
-    "name": "Hidden Fates Shiny Vault",
-    "symbol": "https://assets.tcgdex.net/univ/sm/sma/symbol",
-    "cardCount": {
-      "total": 94,
-      "official": 94
-    }
-  },
-  {
     "id": "sm115",
     "name": "Hidden Fates",
     "logo": "https://assets.tcgdex.net/en/sm/sm115/logo",
@@ -1378,6 +1369,15 @@
     "cardCount": {
       "total": 69,
       "official": 68
+    }
+  },
+  {
+    "id": "sma",
+    "name": "Hidden Fates Shiny Vault",
+    "symbol": "https://assets.tcgdex.net/univ/sm/sma/symbol",
+    "cardCount": {
+      "total": 94,
+      "official": 94
     }
   },
   {
@@ -1478,6 +1478,14 @@
     }
   },
   {
+    "id": "swsh4.5sv",
+    "name": "Shining Fates Shiny Vault",
+    "cardCount": {
+      "total": 122,
+      "official": 122
+    }
+  },
+  {
     "id": "swsh4.5",
     "name": "Shining Fates",
     "logo": "https://assets.tcgdex.net/en/swsh/swsh4.5/logo",
@@ -1485,14 +1493,6 @@
     "cardCount": {
       "total": 73,
       "official": 72
-    }
-  },
-  {
-    "id": "swsh4.5sv",
-    "name": "Shining Fates Shiny Vault",
-    "cardCount": {
-      "total": 122,
-      "official": 122
     }
   },
   {
@@ -1526,18 +1526,18 @@
     }
   },
   {
-    "id": "cel25cc",
-    "name": "Celebrations Classic Collection",
+    "id": "cel25",
+    "name": "Celebrations",
+    "logo": "https://assets.tcgdex.net/en/swsh/cel25/logo",
+    "symbol": "https://assets.tcgdex.net/univ/swsh/cel25/symbol",
     "cardCount": {
       "total": 25,
       "official": 25
     }
   },
   {
-    "id": "cel25",
-    "name": "Celebrations",
-    "logo": "https://assets.tcgdex.net/en/swsh/cel25/logo",
-    "symbol": "https://assets.tcgdex.net/univ/swsh/cel25/symbol",
+    "id": "cel25cc",
+    "name": "Celebrations Classic Collection",
     "cardCount": {
       "total": 25,
       "official": 25
@@ -1554,14 +1554,6 @@
     }
   },
   {
-    "id": "swsh9tg",
-    "name": "Brilliant Stars Trainer Gallery",
-    "cardCount": {
-      "total": 30,
-      "official": 30
-    }
-  },
-  {
     "id": "swsh9",
     "name": "Brilliant Stars",
     "logo": "https://assets.tcgdex.net/en/swsh/swsh9/logo",
@@ -1569,6 +1561,14 @@
     "cardCount": {
       "total": 186,
       "official": 172
+    }
+  },
+  {
+    "id": "swsh9tg",
+    "name": "Brilliant Stars Trainer Gallery",
+    "cardCount": {
+      "total": 30,
+      "official": 30
     }
   },
   {
@@ -1626,6 +1626,14 @@
     }
   },
   {
+    "id": "swsh12tg",
+    "name": "Silver Tempest Trainer Gallery",
+    "cardCount": {
+      "total": 30,
+      "official": 30
+    }
+  },
+  {
     "id": "swsh12",
     "name": "Silver Tempest",
     "logo": "https://assets.tcgdex.net/en/swsh/swsh12/logo",
@@ -1636,11 +1644,11 @@
     }
   },
   {
-    "id": "swsh12tg",
-    "name": "Silver Tempest Trainer Gallery",
+    "id": "swsh12.5gg",
+    "name": "Crown Zenith Galarian Gallery",
     "cardCount": {
-      "total": 30,
-      "official": 30
+      "total": 70,
+      "official": 70
     }
   },
   {
@@ -1654,21 +1662,11 @@
     }
   },
   {
-    "id": "swsh12.5gg",
-    "name": "Crown Zenith Galarian Gallery",
+    "id": "svp",
+    "name": "SVP Black Star Promos",
     "cardCount": {
-      "total": 70,
-      "official": 70
-    }
-  },
-  {
-    "id": "sv01",
-    "name": "Scarlet & Violet",
-    "logo": "https://assets.tcgdex.net/en/sv/sv01/logo",
-    "symbol": "https://assets.tcgdex.net/univ/sv/sv01/symbol",
-    "cardCount": {
-      "total": 258,
-      "official": 198
+      "total": 226,
+      "official": 225
     }
   },
   {
@@ -1680,11 +1678,13 @@
     }
   },
   {
-    "id": "svp",
-    "name": "SVP Black Star Promos",
+    "id": "sv01",
+    "name": "Scarlet & Violet",
+    "logo": "https://assets.tcgdex.net/en/sv/sv01/logo",
+    "symbol": "https://assets.tcgdex.net/univ/sv/sv01/symbol",
     "cardCount": {
-      "total": 226,
-      "official": 225
+      "total": 258,
+      "official": 198
     }
   },
   {
@@ -1792,15 +1792,6 @@
     }
   },
   {
-    "id": "P-A",
-    "name": "Promos-A",
-    "logo": "https://assets.tcgdex.net/en/tcgp/P-A/logo",
-    "cardCount": {
-      "total": 100,
-      "official": 0
-    }
-  },
-  {
     "id": "sv08",
     "name": "Surging Sparks",
     "logo": "https://assets.tcgdex.net/en/sv/sv08/logo",
@@ -1870,8 +1861,16 @@
     "id": "mee",
     "name": "Mega Evolution Energy",
     "cardCount": {
-      "total": 8,
-      "official": 8
+      "total": 16,
+      "official": 16
+    }
+  },
+  {
+    "id": "mep",
+    "name": "MEP Black Star Promos",
+    "cardCount": {
+      "total": 119,
+      "official": 0
     }
   },
   {
@@ -1882,14 +1881,6 @@
     "cardCount": {
       "total": 188,
       "official": 132
-    }
-  },
-  {
-    "id": "mep",
-    "name": "MEP Black Star Promos",
-    "cardCount": {
-      "total": 89,
-      "official": 0
     }
   },
   {
@@ -1945,7 +1936,7 @@
     "id": "30th",
     "name": "30th Celebration",
     "cardCount": {
-      "total": 158,
+      "total": 161,
       "official": 128
     }
   },
@@ -1954,7 +1945,15 @@
     "name": "30th Classic Collection",
     "cardCount": {
       "total": 30,
-      "official": 0
+      "official": 30
+    }
+  },
+  {
+    "id": "me06",
+    "name": "Delta Reign",
+    "cardCount": {
+      "total": 141,
+      "official": 103
     }
   }
 ]
