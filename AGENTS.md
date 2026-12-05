@@ -19,6 +19,7 @@
 * **Keep artifacts synchronized**:
   * If you modify feature engineering in [`src/features.py`](src/features.py) or training logic in [`src/train.py`](src/train.py), re-run `python3 -m src.train` so serialized artifacts in `models/` stay in sync, and verify results with `python3 scripts/similarity_model.py`.
   * If you modify the React UI in [`frontend/src/`](frontend/src), run `npm run build` inside `frontend/` so the production static bundle in `frontend/dist/` (served by FastAPI) stays updated.
+* **Keep backlog synchronized**: Use [`BACKLOG.md`](BACKLOG.md) as the shared task backlog. Read it when the user asks what's next or picks up a backlog ID (`BL-XXX`), and update it whenever items are added, reprioritized, or completed.
 * **Clarify ambiguity early**: When requirements or modeling trade-offs have multiple valid interpretations, ask concise clarifying questions before making large architectural changes.
 
 ### Modeling & Domain Guardrails (Must Not Violate)
@@ -43,6 +44,7 @@ pkm-card-data/
 ├── .github/workflows/
 │   └── weekly-market-refresh.yml # Scheduled Sunday GitHub Action opening weekly PRs
 ├── AGENTS.md                     # Model-agnostic agent instructions & session context
+├── BACKLOG.md                    # Shared human + agent prioritized feature backlog
 ├── README.md                     # Public documentation & dataset specifications
 ├── requirements.txt              # Python dependencies for local & CI execution
 ├── run_app.sh                    # Full-stack launcher script (FastAPI + static React UI)
@@ -180,16 +182,12 @@ npm run build    # Rebuild production bundle into frontend/dist/
 
 ## 6. Active Backlog & Next Steps
 
-1. **Time-Series Price Velocity & Maturation Curves**:
-   * Use historical snapshots in `data/pricing/{YYYY-MM-DD}.json(.gz)` to compute short-term price momentum, volatility, and post-release depreciation/appreciation curves (J-curve dynamics).
-2. **Set Supply & Era Scarcity Multipliers**:
-   * Incorporate era-level print-run estimates or set-level median chase values to calibrate maturation multipliers across eras (e.g., late-WOTC e-Card scarcity vs. XY era supply).
-3. **Completed — Data Refresh Automation**:
-   * Implemented via [`scripts/fetch_tcgdex_market.py`](scripts/fetch_tcgdex_market.py), [`scripts/weekly_refresh.py`](scripts/weekly_refresh.py), and [`.github/workflows/weekly-market-refresh.yml`](.github/workflows/weekly-market-refresh.yml) (Sundays 06:00 UTC, opening weekly PRs with diff metrics).
+The active prioritized backlog is maintained in **[`BACKLOG.md`](BACKLOG.md)** (`BL-001` Weekly KNN Eval Metric Tracking & PR Summary Integration, `BL-002` Time-Series Price Velocity & Maturation Curves, `BL-003` Set Supply & Era Scarcity Multipliers). Check [`BACKLOG.md`](BACKLOG.md) when picking up or adding backlog work and move completed items to its **Done** section.
 
 ---
 
 ## 7. Key Files Reference
+* [`BACKLOG.md`](BACKLOG.md) — Shared prioritized feature backlog (`BL-XXX` items)
 * [`docs/README.md`](docs/README.md) — Deep-dive modeling & architecture documentation index
 * [`src/features.py`](src/features.py) — V2 31-feature transformation engine & weight dictionary
 * [`src/train.py`](src/train.py) — Training script that exports serialized artifacts to `models/`
