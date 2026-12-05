@@ -1,7 +1,7 @@
 {
-  "trained_at": "2026-12-05T03:57:37.025882",
-  "train_cards_count": 7964,
-  "query_cards_count": 12818,
+  "trained_at": "2026-12-05T04:08:58.104436",
+  "train_cards_count": 8087,
+  "query_cards_count": 13001,
   "feature_cols": [
     "rarity_norm",
     "is_secret_rare",
@@ -68,5 +68,5 @@
     "type_grass": 0.8,
     "type_other_elem": 0.8
   },
-  "elapsed_seconds": 4.2
+  "elapsed_seconds": 2.37
 }
