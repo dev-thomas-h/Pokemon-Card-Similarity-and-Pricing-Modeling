@@ -1,5 +1,5 @@
 {
-  "trained_at": "2026-12-05T04:08:58.104436",
+  "trained_at": "2026-12-06T15:24:01.967883",
   "train_cards_count": 8087,
   "query_cards_count": 13001,
   "feature_cols": [
@@ -68,5 +68,5 @@
     "type_grass": 0.8,
     "type_other_elem": 0.8
   },
-  "elapsed_seconds": 2.37
+  "elapsed_seconds": 1.8
 }
