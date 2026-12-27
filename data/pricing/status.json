@@ -1238,8 +1238,37 @@
       "upstream_share": 0.9998,
       "stale_upstream": true,
       "mixed_upstream": false
+    },
+    "2026-12-27": {
+      "runs": [
+        {
+          "started_at": "2026-12-27T12:47:57+00:00",
+          "finished_at": "2026-12-27T12:50:02+00:00",
+          "duration_s": 125,
+          "fetched": 21439,
+          "status": "complete",
+          "exit_code": 0,
+          "trigger": "scheduled"
+        }
+      ],
+      "status": "complete",
+      "cards": 21439,
+      "expected": 21439,
+      "permanent_404": [],
+      "failed_cards": [],
+      "failed_sets": [],
+      "coverage": {
+        "full": 19226,
+        "cardmarket_only": 1134,
+        "tcgplayer_only": 628,
+        "none": 451
+      },
+      "upstream_date": "2026-12-26",
+      "upstream_share": 0.9997,
+      "stale_upstream": true,
+      "mixed_upstream": false
     }
   },
-  "latest_date": "2026-12-06",
+  "latest_date": "2026-12-27",
   "latest_age_days": 0
 }
